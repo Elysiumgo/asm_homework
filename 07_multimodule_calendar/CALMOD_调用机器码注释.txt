@@ -1,0 +1,87 @@
+作业7 多模块汇编程序 CALL/RET 机器码对比
+========================================
+
+目标文件：CALMOD.EXE（16 位 DOS EXE）
+汇编器：MASM 5.00
+链接器：Microsoft Overlay Linker 3.60
+提取方式：objdump -D -b binary -m i8086 -M intel CALMOD.EXE
+说明：下列左侧地址是 EXE 文件内偏移；装入内存后段地址由 DOS 重定位。
+
+一、不同代码段、不同文件：远调用
+--------------------------------
+
+CALMAIN.ASM 调用 CALCORE.ASM 中的 PRINT_CALENDAR：
+
+0000077f  FF 36 1D 01        PUSH [YEAR_VALUE]
+00000783  FF 36 1F 01        PUSH [MONTH_VALUE]
+00000787  9A 00 00 5A 00     CALL 005A:0000
+
+机器码 9A 后面直接封装 16 位 IP 和 16 位 CS（ptr16:16），共 5 字节。
+执行时处理器把返回 CS、IP 保存到栈中，SP 共减少 4；随后装入新的 CS:IP。
+
+PRINT_CALENDAR 返回：
+
+00000856  CA 04 00           RETF 0004
+
+CA 是带立即数的远返回。RETF 恢复 IP、CS，并额外清除 4 字节的 year、month 参数。
+
+二、不同代码段的工具过程：远调用
+--------------------------------
+
+CALCORE.ASM 调用 CALIO.ASM 中的 NEW_LINE：
+
+000007A9  9A 0A 00 71 00     CALL 0071:000A
+
+同样使用 9A，因为 CAL_CODE 与 UTIL_CODE 是不同代码段。CALIO.ASM 中普通远过程以 CB（RETF）返回，例如：
+
+00000919  CB                 RETF
+
+三、不同文件、同一个组合代码段：近调用
+--------------------------------------
+
+CALCORE.ASM 与 CALDATE.ASM 都声明：
+
+CAL_CODE SEGMENT PARA PUBLIC 'CODE'
+
+链接器将两个模块的 CAL_CODE 合并为同一代码段。因此 CALCORE.ASM 调用另一个文件中的 CALC_FIRST_DAY 时仍是近调用：
+
+000007E0  E8 D6 00           CALL 000008B9
+000007EC  E8 A5 00           CALL 00000894
+
+E8 后面是相对于下一条指令的 16 位有符号位移，共 3 字节。执行时只把返回 IP 压栈，SP 减少 2，CS 不变。目标地址由链接器根据外部符号修正。
+
+四、同一文件、同一代码段：近调用
+--------------------------------
+
+CALDATE.ASM 内的 CALC_FIRST_DAY 调用 IS_LEAP：
+
+000008CE  E8 8F FF           CALL 00000860
+
+这也是 E8 相对近调用，目标在当前位置之前，所以位移是负数 FF8F。
+对应的段内返回为：
+
+00000893  C3                 RET
+
+五、宏展开
+----------
+
+CALCORE.ASM 中：
+
+PUT_CHAR ' '
+
+在汇编阶段展开为：
+
+000007B6  B2 20              MOV DL,20H
+000007B8  9A 05 00 71 00     CALL 0071:0005
+
+宏本身不是运行时过程，不会额外产生 CALL、RET 或栈帧；机器码就是展开后的普通指令。
+
+六、结论
+--------
+
+1. 是否同一个源文件并不直接决定 CALL 的机器码。
+2. 同一代码段中的过程调用通常是 E8 rel16，只保存 IP。
+3. 不同代码段之间使用 9A ptr16:16，同时保存和改变 CS、IP。
+4. 不同文件若被链接进同一个 PUBLIC 组合段，仍可使用 E8 近调用。
+5. 不同文件且属于不同代码段时使用远调用，并由链接器填写段地址重定位项。
+6. DEBUG 单步时，近调用前后 CS 不变、SP 减 2；远调用后 CS 改变、SP 减 4。RET/RETF 后相应恢复。

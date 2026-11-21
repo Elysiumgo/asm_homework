@@ -1,0 +1,86 @@
+作业7 多文件 C 程序实际反汇编与注释
+=====================================
+
+源文件：calendar_main.c、calendar_date.c、calendar_print.c、calendar.h
+目标文件：CALMOD_C.EXE（Windows x64）
+编译器：GCC 15.2.0
+编译选项：-std=c11 -Wall -Wextra -O0 -g
+说明：以下地址来自本次实际生成的 EXE，重新编译后地址可能改变。
+
+一、main（calendar_main.c）
+-------------------------
+
+0000000140001490 <main>:
+  1400014ba: e8 61 16 00 00        call 140002b20 <__mingw_scanf>
+      读取年份。
+  1400014c7: 3d 6b 07 00 00        cmp eax,0x76b
+  1400014d1: 3d 33 08 00 00        cmp eax,0x833
+      检查 year>1899 且 year<=2099。
+  14000150b: e8 10 16 00 00        call 140002b20 <__mingw_scanf>
+  140001518: 85 c0                 test eax,eax
+  14000151f: 83 f8 0c              cmp eax,0xc
+      检查月份大于 0 且不超过 12。
+  14000153a: 8b 55 f8              mov edx,DWORD PTR [rbp-0x8]
+  14000153d: 8b 45 fc              mov eax,DWORD PTR [rbp-0x4]
+  140001540: 89 c1                 mov ecx,eax
+  140001542: e8 a9 01 00 00        call 1400016f0 <print_calendar>
+      Windows x64 约定把 year 放入 ECX、month 放入 EDX，调用另一源文件中的函数。
+
+二、日期模块（calendar_date.c）
+------------------------------
+
+0000000140001560 <is_leap>:
+  14000156d: 48 69 c0 1f85eb51     imul rax,rax,0x51eb851f
+  140001574: 48 c1 e8 20           shr rax,0x20
+  140001582: 69 c8 90010000        imul ecx,eax,0x190
+      编译器用乘法和移位计算 year%400。
+  140001593: 83 e0 03              and eax,0x3
+      检查 year%4，固定除数 4 被优化为位运算。
+  1400015b5: 6b c8 64              imul ecx,eax,0x64
+      计算 year%100。
+  1400015c0: b8 01000000           mov eax,0x1
+  1400015c7: b8 00000000           mov eax,0x0
+      返回闰年判断结果。
+  1400015cd: c3                    ret
+
+0000000140001624 <first_weekday>:
+  140001635: c7 45 fc 01000000     mov DWORD PTR [rbp-0x4],1
+      以星期一（编号 1）作为 1900-01-01 的初值。
+  140001650: e8 0b ff ff ff        call 140001560 <is_leap>
+      年份循环调用同一模块的 is_leap。
+  1400016a0: e8 29 ff ff ff        call 1400015ce <days_in_month>
+      月份循环调用 days_in_month。
+  14000168d: 7c b6                 jl 140001645
+  1400016e0: 7c b6                 jl 140001698
+      CMP 配合 JL 构成两个循环。
+  1400016eb: c3                    ret
+
+三、输出模块（calendar_print.c）
+-------------------------------
+
+00000001400016f0 <print_calendar>:
+  140001706: e8 19 ff ff ff        call 140001624 <first_weekday>
+  140001716: e8 b3 fe ff ff        call 1400015ce <days_in_month>
+      调用日期模块取得首日星期和本月天数。
+  14000172e: 48 8d 05 ...          lea rax,[...month_names]
+  140001735: 48 8b 14 02           mov rdx,QWORD PTR [rdx+rax]
+      根据 month-1 从指针数组选择月份名称。
+  14000177b: 3b 45 f0              cmp eax,DWORD PTR [rbp-0x10]
+  14000177e: 7c e5                 jl 140001765
+      输出首日前的缩进空格。
+  14000179b: e8 00 13 00 00        call 140002aa0 <__mingw_printf>
+      以宽度 2 输出日期。
+  1400017a4: 83 7d f4 07           cmp DWORD PTR [rbp-0xc],7
+  1400017af: e8 84 fb 00 00        call 140011338 <putchar>
+      到达第 7 列时换行。
+  1400017dd: 7e b0                 jle 14000178f
+      day<=days 时继续日期循环。
+  1400017e6: c3                    ret
+
+四、多文件调用的含义
+--------------------
+
+1. C 源文件分别编译为目标模块，链接器根据外部符号完成函数地址修正。
+2. 在 Windows x64 平坦内存模型中，这些普通函数调用都使用相对 CALL，不再使用 8086 的 CS:IP 分段远调用。
+3. 16 位汇编版特意保留多个代码段，因此可以实际观察 E8 近调用和 9A 远调用的区别。
+4. 头文件 calendar.h 只提供声明，不生成独立运行时代码。
