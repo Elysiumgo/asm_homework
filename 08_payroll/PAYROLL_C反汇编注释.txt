@@ -1,0 +1,56 @@
+作业8：C 多模块实现的实际反汇编摘录
+目标：PAYROLL_C.EXE，Windows x64，GCC -std=c11 -Wall -Wextra -O0 -g
+提取：objdump -d -M intel --disassemble=build_table PAYROLL_C.EXE
+      objdump -d -M intel --disassemble=show_table PAYROLL_C.EXE
+地址对应本次生成的 EXE；重新编译后地址可能变化。
+
+build_table（pay_data.c）
+1400014e8  8b 04 02       mov eax,DWORD PTR [rdx+rax]
+    读取 32 位总收入 incomes[i]。
+1400014fc  0f b7 14 11    movzx edx,WORD PTR [rcx+rdx]
+    读取 16 位雇员数 counts[i] 并零扩展。
+140001500  0f b7 ca       movzx ecx,dx
+140001503  ba 00000000    mov edx,0
+140001508  f7 f1          div ecx
+    EDX:EAX / ECX，整数商在 EAX，余数在 EDX。
+14000150a  66 89 45 fa    mov WORD PTR [rbp-6],ax
+    本题商最大为333，可安全存入16位字段。
+140001513  48 c1 e0 04    shl rax,4
+    i*16，计算记录的起始偏移。
+140001532  e8 39770000    call 140008c70 <memset>
+    每条记录的16字节先填入空格。
+140001568  e8 fb760000    call 140008c68 <memcpy>
+    拷贝4字节年份；不需要字符串结束符。
+14000159b  48 83 c2 05    add rdx,5
+1400015a1  89 02          mov DWORD PTR [rdx],eax
+    在记录+5写入4字节收入。
+1400015cd  48 83 c2 0a    add rdx,10
+1400015d4  66 89 02       mov WORD PTR [rdx],ax
+    在记录+10写入2字节人数。
+1400015ed  48 8d 50 0d    lea rdx,[rax+13]
+1400015f5  66 89 02       mov WORD PTR [rdx],ax
+    在记录+13写入2字节人均收入。
+1400015fc  83 7d fc 14    cmp DWORD PTR [rbp-4],20
+140001600  0f 8e cefeFFFF jle 1400014d4
+    i=0..20，共21条记录。
+
+show_table（pay_print.c）
+140001629  48 c1 e0 04    shl rax,4
+    逐条记录读取，而非重新使用原始输入数组。
+14000163a  48 83 c0 05    add rax,5
+14000163e  8b 00          mov eax,DWORD PTR [rax]
+    取收入字段。
+140001659  48 83 c0 0a    add rax,10
+14000165d  0f b7 00       movzx eax,WORD PTR [rax]
+    取人数字段。
+14000167a  48 83 c0 0d    add rax,13
+14000167e  0f b7 00       movzx eax,WORD PTR [rax]
+    取人均收入字段。
+1400016bc  e8 bf120000    call 140002980 <__mingw_printf>
+    按固定列宽打印年份、收入、人数和人均收入。
+1400016d6  c3            ret
+
+与8086汇编版的区别：
+Windows x64可以直接用32位寄存器做收入除法。8086中收入必须拆成DX:AX；
+总收入的十进制输出则使用高字除10、余数与低字再除10的方法。
+C版用memcpy读取不对齐的二进制字段，避免对records+5等地址强制转换指针。
