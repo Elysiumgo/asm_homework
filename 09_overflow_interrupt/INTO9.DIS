@@ -1,0 +1,528 @@
+Module: C:\Users\GGLiu\Documents\ChatGPT\ª„±‡”Ô—‘\work\INTO9.C
+GROUP: 'DGROUP' CONST,CONST2,_DATA,_BSS
+
+Segment: _TEXT BYTE USE16 000002AA bytes
+0000				overflow_handler_:
+0000  50				push		ax
+0001  51				push		cx
+0002  52				push		dx
+0003  53				push		bx
+0004  54				push		sp
+0005  55				push		bp
+0006  56				push		si
+0007  57				push		di
+0008  1E				push		ds
+0009  06				push		es
+000A  50				push		ax
+000B  50				push		ax
+000C  89 E5				mov		bp,sp
+000E  81 EC 02 00			sub		sp,0x0002
+0012  FC				cld
+0013  B8 00 00				mov		ax,DGROUP:CONST
+0016  8E D8				mov		ds,ax
+0018				L$1:
+0018  FF 06 00 00			inc		word ptr _overflow_count
+001C				L$2:
+001C  89 EC				mov		sp,bp
+001E  58				pop		ax
+001F  58				pop		ax
+0020  07				pop		es
+0021  1F				pop		ds
+0022  5F				pop		di
+0023  5E				pop		si
+0024  5D				pop		bp
+0025  5B				pop		bx
+0026  5B				pop		bx
+0027  5A				pop		dx
+0028  59				pop		cx
+0029  58				pop		ax
+002A  CF				iret
+002B				checked_add_:
+002B  50				push		ax
+002C  B8 16 00				mov		ax,0x0016
+002F  E8 00 00				call		__STK
+0032  58				pop		ax
+0033  51				push		cx
+0034  56				push		si
+0035  57				push		di
+0036  55				push		bp
+0037  89 E5				mov		bp,sp
+0039  81 EC 0C 00			sub		sp,0x000c
+003D				L$3:
+003D  89 46 F4				mov		-0xc[bp],ax
+0040  89 56 F6				mov		-0xa[bp],dx
+0043  89 5E F8				mov		-0x8[bp],bx
+0046  A1 00 00				mov		ax,_overflow_count
+0049  89 46 FC				mov		-0x4[bp],ax
+004C  8B 86 F4 FF			mov		ax,-0xc[bp]
+0050  03 86 F6 FF			add		ax,-0xa[bp]
+0054  CE				into
+0055  89 86 FE FF			mov		-0x2[bp],ax
+0059  A1 00 00				mov		ax,_overflow_count
+005C  3B 46 FC				cmp		ax,-0x4[bp]
+005F  74 03				je		L$4
+0061  E9 02 00				jmp		L$5
+0064				L$4:
+0064  EB 08				jmp		L$6
+0066				L$5:
+0066  C7 46 FA 00 00			mov		word ptr -0x6[bp],0x0000
+006B  E9 0D 00				jmp		L$7
+006E				L$6:
+006E  8B 46 FE				mov		ax,-0x2[bp]
+0071  8B 5E F8				mov		bx,-0x8[bp]
+0074  89 07				mov		[bx],ax
+0076  C7 46 FA 01 00			mov		word ptr -0x6[bp],0x0001
+007B				L$7:
+007B  8B 46 FA				mov		ax,-0x6[bp]
+007E				L$8:
+007E  89 EC				mov		sp,bp
+0080  5D				pop		bp
+0081  5F				pop		di
+0082  5E				pop		si
+0083  59				pop		cx
+0084  C3				ret
+
+Routine Size: 133 bytes,    Routine Base: _TEXT + 0000
+
+0085				main_:
+0085  B8 2E 00				mov		ax,0x002e
+0088  E8 00 00				call		__STK
+008B  53				push		bx
+008C  51				push		cx
+008D  52				push		dx
+008E  56				push		si
+008F  57				push		di
+0090  55				push		bp
+0091  89 E5				mov		bp,sp
+0093  81 EC 1A 00			sub		sp,0x001a
+0097				L$9:
+0097  C7 46 F8 00 00			mov		word ptr -0x8[bp],0x0000
+009C  B8 04 00				mov		ax,0x0004
+009F  E8 00 00				call		_dos_getvect_
+00A2  89 C1				mov		cx,ax
+00A4  89 D0				mov		ax,dx
+00A6  89 0E 00 00			mov		_old_int4,cx
+00AA  A3 02 00				mov		_old_int4+0x2,ax
+00AD  B9 00 00				mov		cx,seg overflow_handler_
+00B0  BA 00 00				mov		dx,offset overflow_handler_
+00B3  89 D0				mov		ax,dx
+00B5  BA 04 00				mov		dx,0x0004
+00B8  89 C3				mov		bx,ax
+00BA  89 D0				mov		ax,dx
+00BC  E8 00 00				call		_dos_setvect_
+00BF  B8 00 00				mov		ax,offset DGROUP:L$48
+00C2  E8 00 00				call		puts_
+00C5  C7 46 FA 00 00			mov		word ptr -0x6[bp],0x0000
+00CA  E9 00 00				jmp		L$10
+00CD				L$10:
+00CD  83 7E FA 08			cmp		word ptr -0x6[bp],0x0008
+00D1  72 03				jb		L$11
+00D3  E9 01 01				jmp		L$30
+00D6				L$11:
+00D6  8D 5E FE				lea		bx,-0x2[bp]
+00D9  8B 76 FA				mov		si,-0x6[bp]
+00DC  D1 E6				shl		si,0x01
+00DE  D1 E6				shl		si,0x01
+00E0  8B 94 02 00			mov		dx,DGROUP:L$60[si]
+00E4  8B 76 FA				mov		si,-0x6[bp]
+00E7  D1 E6				shl		si,0x01
+00E9  D1 E6				shl		si,0x01
+00EB  8B 84 00 00			mov		ax,DGROUP:L$59[si]
+00EF  E8 00 00				call		checked_add_
+00F2  89 46 F2				mov		-0xe[bp],ax
+00F5  8B 5E FA				mov		bx,-0x6[bp]
+00F8  D1 E3				shl		bx,0x01
+00FA  D1 E3				shl		bx,0x01
+00FC  8B 87 02 00			mov		ax,DGROUP:L$60[bx]
+0100  99				cwd
+0101  89 C1				mov		cx,ax
+0103  89 D3				mov		bx,dx
+0105  8B 76 FA				mov		si,-0x6[bp]
+0108  D1 E6				shl		si,0x01
+010A  D1 E6				shl		si,0x01
+010C  8B 84 00 00			mov		ax,DGROUP:L$59[si]
+0110  99				cwd
+0111  89 C6				mov		si,ax
+0113  89 D0				mov		ax,dx
+0115  01 CE				add		si,cx
+0117  89 76 EE				mov		-0x12[bp],si
+011A  11 D8				adc		ax,bx
+011C  89 46 F0				mov		-0x10[bp],ax
+011F  8B 5E FA				mov		bx,-0x6[bp]
+0122  D1 E3				shl		bx,0x01
+0124  D1 E3				shl		bx,0x01
+0126  FF B7 02 00			push		word ptr DGROUP:L$60[bx]
+012A  8B 5E FA				mov		bx,-0x6[bp]
+012D  D1 E3				shl		bx,0x01
+012F  D1 E3				shl		bx,0x01
+0131  FF B7 00 00			push		word ptr DGROUP:L$59[bx]
+0135  B8 2C 00				mov		ax,offset DGROUP:L$49
+0138  50				push		ax
+0139  E8 00 00				call		printf_
+013C  83 C4 06				add		sp,0x0006
+013F  83 7E F2 00			cmp		word ptr -0xe[bp],0x0000
+0143  74 03				je		L$12
+0145  E9 03 00				jmp		L$13
+0148				L$12:
+0148  E9 11 00				jmp		L$14
+014B				L$13:
+014B  8B 46 FE				mov		ax,-0x2[bp]
+014E  50				push		ax
+014F  B8 37 00				mov		ax,offset DGROUP:L$50
+0152  50				push		ax
+0153  E8 00 00				call		printf_
+0156  83 C4 04				add		sp,0x0004
+0159  E9 06 00				jmp		L$15
+015C				L$14:
+015C  B8 3B 00				mov		ax,offset DGROUP:L$51
+015F  E8 00 00				call		puts_
+0162				L$15:
+0162  83 7E F0 FF			cmp		word ptr -0x10[bp],0xffff
+0166  7E 03				jle		L$16
+0168  E9 13 00				jmp		L$18
+016B				L$16:
+016B  83 7E F0 FF			cmp		word ptr -0x10[bp],0xffff
+016F  74 03				je		L$17
+0171  E9 1D 00				jmp		L$19
+0174				L$17:
+0174  81 7E EE 00 80			cmp		word ptr -0x12[bp],0x8000
+0179  73 03				jae		L$18
+017B  E9 13 00				jmp		L$19
+017E				L$18:
+017E  83 7E F0 00			cmp		word ptr -0x10[bp],0x0000
+0182  7C 10				jl		L$20
+0184  83 7E F0 00			cmp		word ptr -0x10[bp],0x0000
+0188  75 07				jne		L$19
+018A  81 7E EE FF 7F			cmp		word ptr -0x12[bp],0x7fff
+018F  76 03				jbe		L$20
+0191				L$19:
+0191  E9 07 00				jmp		L$21
+0194				L$20:
+0194  C7 46 EC 01 00			mov		word ptr -0x14[bp],0x0001
+0199  EB 05				jmp		L$22
+019B				L$21:
+019B  C7 46 EC 00 00			mov		word ptr -0x14[bp],0x0000
+01A0				L$22:
+01A0  8B 46 F2				mov		ax,-0xe[bp]
+01A3  3B 46 EC				cmp		ax,-0x14[bp]
+01A6  74 03				je		L$23
+01A8  FF 46 F8				inc		word ptr -0x8[bp]
+01AB				L$23:
+01AB  83 7E F2 00			cmp		word ptr -0xe[bp],0x0000
+01AF  74 03				je		L$24
+01B1  E9 03 00				jmp		L$25
+01B4				L$24:
+01B4  E9 15 00				jmp		L$27
+01B7				L$25:
+01B7  8B 46 FE				mov		ax,-0x2[bp]
+01BA  99				cwd
+01BB  89 C3				mov		bx,ax
+01BD  89 D0				mov		ax,dx
+01BF  3B 46 F0				cmp		ax,-0x10[bp]
+01C2  74 03				je		L$26
+01C4  E9 07 00				jmp		L$28
+01C7				L$26:
+01C7  3B 5E EE				cmp		bx,-0x12[bp]
+01CA  75 02				jne		L$28
+01CC				L$27:
+01CC  EB 03				jmp		L$29
+01CE				L$28:
+01CE  FF 46 F8				inc		word ptr -0x8[bp]
+01D1				L$29:
+01D1  FF 46 FA				inc		word ptr -0x6[bp]
+01D4  E9 F6 FE				jmp		L$10
+01D7				L$30:
+01D7  A1 00 00				mov		ax,_old_int4
+01DA  8B 0E 02 00			mov		cx,_old_int4+0x2
+01DE  BA 04 00				mov		dx,0x0004
+01E1  89 C3				mov		bx,ax
+01E3  89 D0				mov		ax,dx
+01E5  E8 00 00				call		_dos_setvect_
+01E8  B8 04 00				mov		ax,0x0004
+01EB  E8 00 00				call		_dos_getvect_
+01EE  89 C1				mov		cx,ax
+01F0  89 D0				mov		ax,dx
+01F2  89 4E F4				mov		-0xc[bp],cx
+01F5  89 46 F6				mov		-0xa[bp],ax
+01F8  8B 5E F4				mov		bx,-0xc[bp]
+01FB  8B 56 F6				mov		dx,-0xa[bp]
+01FE  8B 0E 00 00			mov		cx,_old_int4
+0202  A1 02 00				mov		ax,_old_int4+0x2
+0205  39 C2				cmp		dx,ax
+0207  74 03				je		L$31
+0209  E9 04 00				jmp		L$32
+020C				L$31:
+020C  39 CB				cmp		bx,cx
+020E  74 03				je		L$33
+0210				L$32:
+0210  FF 46 F8				inc		word ptr -0x8[bp]
+0213				L$33:
+0213  A1 00 00				mov		ax,_overflow_count
+0216  50				push		ax
+0217  B8 56 00				mov		ax,offset DGROUP:L$52
+021A  50				push		ax
+021B  E8 00 00				call		printf_
+021E  83 C4 04				add		sp,0x0004
+0221  8B 4E F4				mov		cx,-0xc[bp]
+0224  8B 5E F6				mov		bx,-0xa[bp]
+0227  8B 16 00 00			mov		dx,_old_int4
+022B  A1 02 00				mov		ax,_old_int4+0x2
+022E  39 C3				cmp		bx,ax
+0230  74 03				je		L$34
+0232  E9 0B 00				jmp		L$35
+0235				L$34:
+0235  39 D1				cmp		cx,dx
+0237  75 07				jne		L$35
+0239  C7 46 EA 7C 00			mov		word ptr -0x16[bp],offset DGROUP:L$53
+023E  EB 05				jmp		L$36
+0240				L$35:
+0240  C7 46 EA 80 00			mov		word ptr -0x16[bp],offset DGROUP:L$54
+0245				L$36:
+0245  FF 76 EA				push		word ptr -0x16[bp]
+0248  B8 83 00				mov		ax,offset DGROUP:L$55
+024B  50				push		ax
+024C  E8 00 00				call		printf_
+024F  83 C4 04				add		sp,0x0004
+0252  83 3E 00 00 03			cmp		word ptr _overflow_count,0x0003
+0257  74 03				je		L$37
+0259  E9 02 00				jmp		L$38
+025C				L$37:
+025C  EB 03				jmp		L$39
+025E				L$38:
+025E  FF 46 F8				inc		word ptr -0x8[bp]
+0261				L$39:
+0261  83 7E F8 00			cmp		word ptr -0x8[bp],0x0000
+0265  74 08				je		L$40
+0267  C7 46 E6 A0 00			mov		word ptr -0x1a[bp],offset DGROUP:L$56
+026C  E9 05 00				jmp		L$41
+026F				L$40:
+026F  C7 46 E6 A5 00			mov		word ptr -0x1a[bp],offset DGROUP:L$57
+0274				L$41:
+0274  FF 76 E6				push		word ptr -0x1a[bp]
+0277  B8 AA 00				mov		ax,offset DGROUP:L$58
+027A  50				push		ax
+027B  E8 00 00				call		printf_
+027E  83 C4 04				add		sp,0x0004
+0281  83 7E F8 00			cmp		word ptr -0x8[bp],0x0000
+0285  74 03				je		L$42
+0287  E9 02 00				jmp		L$43
+028A				L$42:
+028A  EB 07				jmp		L$44
+028C				L$43:
+028C  C7 46 E8 01 00			mov		word ptr -0x18[bp],0x0001
+0291  EB 05				jmp		L$45
+0293				L$44:
+0293  C7 46 E8 00 00			mov		word ptr -0x18[bp],0x0000
+0298				L$45:
+0298  8B 46 E8				mov		ax,-0x18[bp]
+029B  89 46 FC				mov		-0x4[bp],ax
+029E  8B 46 FC				mov		ax,-0x4[bp]
+02A1				L$46:
+02A1  89 EC				mov		sp,bp
+02A3  5D				pop		bp
+02A4  5F				pop		di
+02A5  5E				pop		si
+02A6  5A				pop		dx
+02A7  59				pop		cx
+02A8  5B				pop		bx
+02A9  C3				ret
+02AA				L$47:
+
+Routine Size: 549 bytes,    Routine Base: _TEXT + 0085
+
+No disassembly errors
+
+Segment: CONST WORD USE16 000000B9 bytes
+0000				L$48:
+0000  49 4E 54 20 34 20 2F 20 49 4E 54 4F 20 63 68 65 INT 4 / INTO che
+0010  63 6B 65 64 20 73 69 67 6E 65 64 20 31 36 2D 62 cked signed 16-b
+0020  69 74 20 61 64 64 69 74 69 6F 6E 00             it addition.
+002C				L$49:
+002C  25 64 20 2B 20 25 64 20 3D 20 00                %d + %d = .
+0037				L$50:
+0037  25 64 0A 00                                     %d..
+003B				L$51:
+003B  4F 56 45 52 46 4C 4F 57 20 28 72 65 73 75 6C 74 OVERFLOW (result
+004B  20 72 65 6A 65 63 74 65 64 29 00                 rejected).
+0056				L$52:
+0056  4F 76 65 72 66 6C 6F 77 20 69 6E 74 65 72 72 75 Overflow interru
+0066  70 74 73 3A 20 25 75 20 28 65 78 70 65 63 74 65 pts: %u (expecte
+0076  64 20 33 29 0A 00                               d 3)..
+007C				L$53:
+007C  59 45 53 00                                     YES.
+0080				L$54:
+0080  4E 4F 00                                        NO.
+0083				L$55:
+0083  4F 72 69 67 69 6E 61 6C 20 49 4E 54 20 34 20 72 Original INT 4 r
+0093  65 73 74 6F 72 65 64 3A 20 25 73 0A 00          estored: %s..
+00A0				L$56:
+00A0  46 41 49 4C 00                                  FAIL.
+00A5				L$57:
+00A5  50 41 53 53 00                                  PASS.
+00AA				L$58:
+00AA  53 65 6C 66 2D 74 65 73 74 3A 20 25 73 0A 00    Self-test: %s..
+
+Segment: CONST2 WORD USE16 00000020 bytes
+0000				L$59:
+0000  64 00                                           d.
+0002				L$60:
+0002  C8 00 FF 7F 01 00 00 80 FF FF 9C FF 32 00 FF 7F ............2...
+0012  00 00 00 80 00 00 FF FF 01 00 20 4E 20 4E       .......... N N
+
+Segment: _DATA WORD USE16 00000000 bytes
+
+Segment: _BSS WORD USE16 00000006 bytes
+0000				_old_int4:
+0004				_overflow_count:
+
+BSS Size: 6 bytes
+
+Segment: .debug_info BYTE USE32 000002FF bytes
+0000				L$61:
+0000  FB 02 00 00 02 00                               ......
+0006  00 00 00 00                                     DD	offset L$63
+000A  02 02 FE 02 00 00 43 3A 5C 55 73 65 72 73 5C 47 ......C:\Users\G
+001A  47 4C 69 75 5C 44 6F 63 75 6D 65 6E 74 73 5C 43 GLiu\Documents\C
+002A  68 61 74 47 50 54 5C BB E3 B1 E0 D3 EF D1 D4 5C hatGPT\........\
+003A  77 6F 72 6B 5C 49 4E 54 4F 39 2E 43 00          work\INTO9.C.
+0047  00 00 00 00                                     DD	offset L$62
+004B  01 00 56 31 2E 30 20 57 41 54 43 4F 4D 00 00    ..V1.0 WATCOM..
+005A  00 00 00 00                                     DD	offset L$64
+005E  00 00 00 00 02                                  .....
+0063  04 00 00 00                                     DD	offset L$65
+0067  05 63 68 61 72 00 08 01 05 73 69 67 6E 65 64 20 .char....signed 
+0077  63 68 61 72 00 06 01 05 75 6E 73 69 67 6E 65 64 char....unsigned
+0087  20 63 68 61 72 00 08 01 05 73 68 6F 72 74 00 05  char....short..
+0097  02 05 75 6E 73 69 67 6E 65 64 20 73 68 6F 72 74 ..unsigned short
+00A7  00 07 02 05 69 6E 74 00 05 02 05 75 6E 73 69 67 ....int....unsig
+00B7  6E 65 64 20 69 6E 74 00 07 02 05 6C 6F 6E 67 00 ned int....long.
+00C7  05 04 05 75 6E 73 69 67 6E 65 64 20 6C 6F 6E 67 ...unsigned long
+00D7  00 07 04 05 5F 5F 69 6E 74 36 34 00 05 08 05 75 ....__int64....u
+00E7  6E 73 69 67 6E 65 64 20 5F 5F 69 6E 74 36 34 00 nsigned __int64.
+00F7  07 08 05 5F 42 6F 6F 6C 00 07 01 05 76 6F 69 64 ..._Bool....void
+0107  00 07 00 42 1C 01 00 00 01 01 02 01 00 00 C0 01 ...B............
+0117  02 01 00 00 00 0C 02 0A 01 00 00 CF 01 01 03 0A ................
+0127  00 00                                           DW	seg _old_int4
+0129  00 00 6F 6C 64 5F 69 6E 74 34 00 03 03          ..old_int4...
+0136  00 00                                           DW	offset _old_int4
+0138  1C 01 00 00 CF 01 01 03 0A                      .........
+0141  00 00                                           DW	seg _overflow_count
+0143  00 00 6F 76 65 72 66 6C 6F 77 5F 63 6F 75 6E 74 ..overflow_count
+0153  00 03 03                                        ...
+0156  00 00                                           DW	offset _overflow_count
+0158  B1 00 00 00 84 01 99 01 00 00 01 02 01 00 00 18 ................
+0168  03 0A                                           ..
+016A  00 00                                           DW	seg overflow_handler_
+016C  6F 76 65 72 66 6C 6F 77 5F 68 61 6E 64 6C 65 72 overflow_handler
+017C  00 00 00 01 01 00 00 02 91 18                   ..........
+0186  00 00                                           DW	offset overflow_handler_
+0188  2B 00                                           DW	offset checked_add_
+018A  02 02 90 21 62 98 01 00 00                      ...!b....
+0193  18 00                                           DW	offset L$1
+0195  1C 00                                           DW	offset L$2
+0197  00 00 84 01 2A 02 00 00 01 AA 00 00 00 12 03 0A ....*...........
+01A7  00 00                                           DW	seg checked_add_
+01A9  63 68 65 63 6B 65 64 5F 61 64 64 00 00 00 01 01 checked_add.....
+01B9  00 00 02 91 08                                  .....
+01BE  2B 00                                           DW	offset checked_add_
+01C0  85 00                                           DW	offset main_
+01C2  00 02 90 21 C4 01 61 00 02 91 74 01 6B AA 00 00 ...!..a...t.k...
+01D2  00 C4 01 62 00 02 91 76 01 6E AA 00 00 00 0C 01 ...b...v.n......
+01E2  AA 00 00 00 C4 01 72 65 73 75 6C 74 00 02 91 78 ......result...x
+01F2  01 6C E0 01 00 00 62 29 02 00 00                .l....b)...
+01FD  3D 00                                           DW	offset L$3
+01FF  7E 00                                           DW	offset L$8
+0201  CE 01 01 00 00 62 65 66 6F 72 65 00 02 91 7C B1 .....before...|.
+0211  00 00 00 CE 01 01 00 00 77 72 61 70 70 65 64 00 ........wrapped.
+0221  02 91 7E AA 00 00 00 00 00 84 01 FD 02 00 00 01 ..~.............
+0231  AA 00 00 00 12 03 0A                            .......
+0238  00 00                                           DW	seg main_
+023A  6D 61 69 6E 00 01 00 01 01 00 00 02 91 0C       main..........
+0248  85 00                                           DW	offset main_
+024A  AA 02                                           DW	offset L$47
+024C  00 02 90 21 62 FC 02 00 00                      ...!b....
+0255  97 00                                           DW	offset L$9
+0257  A1 02                                           DW	offset L$46
+0259  14 02 AA 00 00 00 14 08 59 02 00 00 CF 01 01 03 ........Y.......
+0269  0A                                              .
+026A  00 00                                           DW	seg DGROUP:L$59
+026C  00 00 63 61 73 65 73 00 03 03                   ..cases...
+0276  00 00                                           DW	offset DGROUP:L$59
+0278  5F 02 00 00 CE 01 01 00 00 69 00 02 91 7A B1 00 _........i...z..
+0288  00 00 CE 01 01 00 00 72 65 73 75 6C 74 00 02 91 .......result...
+0298  7E AA 00 00 00 CE 01 01 00 00 66 61 69 6C 75 72 ~.........failur
+02A8  65 73 00 02 91 78 AA 00 00 00 0C 02 0A 01 00 00 es...x..........
+02B8  CE 01 01 00 00 72 65 73 74 6F 72 65 64 00 02 91 .....restored...
+02C8  74 B2 02 00 00 62 FB 02 00 00                   t....b....
+02D2  D6 00                                           DW	offset L$11
+02D4  D1 01                                           DW	offset L$29
+02D6  CE 01 01 00 00 6F 6B 00 02 91 72 AA 00 00 00 CE .....ok...r.....
+02E6  01 01 00 00 65 78 70 65 63 74 65 64 00 02 91 6E ....expected...n
+02F6  C1 00 00 00 00 00 00 00 00                      .........
+
+Segment: .debug_pubnames BYTE USE32 0000001B bytes
+0000  17 00 00 00 02 00                               ......
+0006  00 00 00 00                                     DD	offset L$61
+000A  AA 02 00 00 2A 02 00 00 6D 61 69 6E 00 00 00 00 ....*...main....
+001A  00                                              .
+
+Segment: .debug_aranges BYTE USE32 0000002A bytes
+0000  26 00 00 00 02 00                               &.....
+0006  00 00 00 00                                     DD	offset L$61
+000A  02 02                                           ..
+000C  00 00                                           DW	offset overflow_handler_
+000E  00 00                                           DW	seg overflow_handler_
+0010  AA 02                                           ..
+0012  00 00                                           DW	offset DGROUP:L$48
+0014  00 00                                           DW	seg DGROUP:L$48
+0016  B9 00                                           ..
+0018  00 00                                           DW	offset DGROUP:L$59
+001A  00 00                                           DW	seg DGROUP:L$59
+001C  20 00                                            .
+001E  00 00                                           DW	offset DGROUP:_old_int4
+0020  00 00                                           DW	seg DGROUP:_old_int4
+0022  06 00 00 00 00 00 00 00                         ........
+
+Segment: .debug_line BYTE USE32 00000092 bytes
+0000				L$62:
+0000  8E 00 00 00 02 00 10 00 00 00 01 00 FF 04 0A 00 ................
+0010  01 01 01 01 00 00 00 00 00 00 00 3B 03 43 3A 5C ...........;.C:\
+0020  55 73 65 72 73 5C 47 47 4C 69 75 5C 44 6F 63 75 Users\GGLiu\Docu
+0030  6D 65 6E 74 73 5C 43 68 61 74 47 50 54 5C BB E3 ments\ChatGPT\..
+0040  B1 E0 D3 EF D1 D4 5C 77 6F 72 6B 5C 49 4E 54 4F ......\work\INTO
+0050  39 2E 43 00 00 00 00 00 03 02                   9.C.......
+005A  00 00                                           DW	offset overflow_handler_
+005C  00 03 04                                        ...
+005F  00 00                                           DW	seg overflow_handler_
+0061  06 05 01 03 08 01 03 03 6B 1C 49 79 25 03 0A 3F ........k.Iy%..?
+0071  40 2C 2C 20 35 03 08 53 21 50 54 24 50 88 B4 8C @,, 5..S!PT$P...
+0081  74 30 08 3C A4 24 50 4C 78 44 D0 48 8C 80 00 01 t0.<.$PLxD.H....
+0091  01                                              .
+
+Segment: .debug_loc BYTE USE32 00000000 bytes
+
+Segment: .debug_abbrev BYTE USE32 000000B8 bytes
+0000				L$63:
+0000  02 11 01 01 13 03 08 10 06 13 0F 1B 08 25 08 42 .............%.B
+0010  0F 43 06 35 10 82 41 0B 83 41 06 00 00 05 24 00 .C.5..A..A....$.
+0020  03 08 3E 0B 0B 0B 00 00 42 15 01 01 13 32 0B 27 ..>.....B....2.'
+0030  0C 49 13 00 00 C0 01 05 00 49 13 00 00 0C 0F 00 .I.......I......
+0040  33 0B 49 13 00 00 CF 01 34 00 32 0B 46 0A 3F 0C 3.I.....4.2.F.?.
+0050  34 0C 03 08 02 0A 49 13 00 00 84 01 2E 01 01 13 4.....I.........
+0060  32 0B 49 13 2C 0F 46 0A 03 08 3F 0C 20 0B 36 0B 2.I.,.F...?. .6.
+0070  27 0C 4C 0B 34 0C 2A 0A 11 01 12 01 33 0B 40 0A '.L.4.*.....3.@.
+0080  00 00 62 0B 01 01 13 11 01 12 01 00 00 C4 01 05 ..b.............
+0090  00 03 08 02 0A 84 41 0A 49 13 00 00 CE 01 34 00 ......A.I.....4.
+00A0  32 0B 3F 0C 34 0C 03 08 02 0A 49 13 00 00 14 01 2.?.4.....I.....
+00B0  00 37 0F 49 13 00 00 00                         .7.I....
+
+Segment: .debug_macinfo BYTE USE32 00000001 bytes
+0000				L$64:
+0000  00                                              .
+
+Segment: .debug_str BYTE USE32 00000000 bytes
+
+Segment: .WATCOM_references BYTE USE32 00000004 bytes
+0000  00 00 00 00                                     ....
+0004				L$65:
+

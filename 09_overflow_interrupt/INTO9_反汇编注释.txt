@@ -1,0 +1,47 @@
+作业9：INTO与4号ISR实际机器码
+来源：Open Watcom wdis INTO9.OBJ，16位_TEXT段相对偏移。
+原始完整反汇编见INTO9.DIS。目标模块的外部符号地址由链接器修正。
+
+中断函数 overflow_handler_：
+0000..000B PUSH AX/CX/DX/BX/SP/BP/SI/DI/DS/ES等
+    编译器保存被中断上下文。
+0012 FC          CLD
+0013 B8 0000     MOV AX,DGROUP（带重定位）
+0016 8E D8       MOV DS,AX
+    建立C全局变量所属数据段，不依赖被中断代码的DS。
+0018 FF 06 0000  INC WORD PTR overflow_count（带重定位）
+    ISR只记录溢出，不调用DOS/printf。
+001C..0029       恢复栈帧和寄存器
+002A CF          IRET
+    确认使用IRET，恢复IP、CS、FLAGS。
+
+checked_add_：
+0046 A1 0000        MOV AX,overflow_count
+0049 89 46 FC       MOV [BP-4],AX
+    保存调用前计数。
+004C 8B 86 F4 FF    MOV AX,[BP-0C]
+0050 03 86 F6 FF    ADD AX,[BP-0A]
+0054 CE             INTO
+0055 89 86 FE FF    MOV [BP-2],AX
+    ADD后紧接CE（INTO），中间无指令破坏OF。
+0059 A1 0000        MOV AX,overflow_count
+005C 3B 46 FC       CMP AX,[BP-4]
+005F 74 03          JE ...
+    C比较ISR前后计数；这不是JO/JNO逻辑。
+    出现溢出时函数返回0，不把回绕值写入result。
+0084 C3             RET
+
+main_：
+009C MOV AX,4
+009F CALL _dos_getvect_
+    保存4号中断原始入口。
+00AD..00BC 设置overflow_handler地址并CALL _dos_setvect_
+    安装新处理程序。
+    main末尾再次调用_setvect恢复、getvect核对。
+
+实测输出：
+Overflow interrupts: 3 (expected 3)
+Original INT 4 restored: YES
+Self-test: PASS
+
+说明：没有在Windows x64中模拟INTO，本文件来自实际16位DOS C目标。

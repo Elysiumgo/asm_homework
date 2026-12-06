@@ -1,0 +1,12 @@
+INT 4 / INTO checked signed 16-bit addition
+100 + 200 = 300
+32767 + 1 = OVERFLOW (result rejected)
+-32768 + -1 = OVERFLOW (result rejected)
+-100 + 50 = -50
+32767 + 0 = 32767
+-32768 + 0 = -32768
+-1 + 1 = 0
+20000 + 20000 = OVERFLOW (result rejected)
+Overflow interrupts: 3 (expected 3)
+Original INT 4 restored: YES
+Self-test: PASS
